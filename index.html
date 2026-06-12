@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f2540">
+<meta name="description" content="Fixture de la Copa del Mundo 2026 con resultados en tiempo real">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mundial 2026">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<title>Mundial 2026 — Fixture Uruguay</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f4f6f9;min-height:100vh;padding:12px}
+.app{max-width:720px;margin:0 auto;padding:0 0 2rem}
+.header{background:#0f2540;border-radius:12px;padding:1rem 1.25rem;margin-bottom:.75rem;color:white;display:flex;align-items:center;gap:.75rem}
+.header-logo{font-size:2rem}
+.header h1{font-size:17px;font-weight:500;color:white;margin:0}
+.header p{font-size:11px;color:rgba(255,255,255,.65);margin:2px 0 0}
+.tabs{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap}
+.tab{padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;border:1px solid #ccc;background:white;color:#555;transition:all .15s}
+.tab.act{background:#0f2540;color:white;border-color:#0f2540}
+.pane{display:none}.pane.show{display:block}
+.group-wrap{margin-bottom:1.25rem}
+.group-hdr{background:#0f2540;color:white;padding:7px 12px;font-size:12px;font-weight:500;border-radius:8px 8px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.match-row{background:white;border:1px solid #e0e0e0;border-top:none;padding:0;display:flex;align-items:stretch}
+.match-row:last-child{border-radius:0 0 8px 8px}
+.match-row.uru-row{background:#e8f4fd}
+.match-info{display:flex;flex-direction:column;justify-content:center;padding:6px 8px;min-width:56px;border-right:1px solid #e0e0e0;font-size:10px;color:#888;text-align:center;line-height:1.4}
+.match-teams-area{flex:1;display:flex;align-items:center;padding:6px 10px;gap:6px}
+.team-side{flex:1;display:flex;align-items:center;gap:5px}
+.flag{font-size:18px;line-height:1;display:inline-flex;align-items:center}
+.flag img{width:22px;height:15px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12);display:inline-block;vertical-align:middle}
+.tname{font-size:12px;font-weight:500;color:#1a1a1a}
+.score-area{display:flex;align-items:center;gap:4px;min-width:70px;justify-content:center}
+.score-inp{width:30px;height:30px;text-align:center;font-size:14px;font-weight:500;padding:0;border-radius:6px;border:1px solid #bbb;background:#f9f9f9;color:#1a1a1a}
+.score-inp:focus{outline:none;border-color:#0f2540;background:white}
+.score-sep{font-size:14px;font-weight:500;color:#aaa}
+.match-venue{font-size:10px;color:#888;padding:0 8px;min-width:72px;text-align:right;display:flex;align-items:center;justify-content:flex-end}
+/* Standings */
+.standings-wrap{margin-bottom:1.25rem}
+.standings-hdr{background:#0f2540;color:white;padding:7px 12px;font-size:12px;font-weight:500;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center}
+.standings-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;border:1px solid #ddd;border-top:none;border-radius:0 0 8px 8px;overflow:hidden}
+.standings-table th{background:#f0f0f0;padding:5px 6px;text-align:center;color:#555;font-weight:600;border-bottom:1px solid #ddd}
+.standings-table th:nth-child(2){text-align:left}
+.standings-table td{padding:5px 6px;border-bottom:1px solid #eee;color:#1a1a1a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.standings-table td:nth-child(2){text-align:left}
+.standings-table tr:last-child td{border-bottom:none}
+.qualify-bg td{background:#e8f5e9!important}
+.playoff-bg td{background:#fff8e1!important}
+.uru-team td{background:#e3f2fd!important}
+.pts{font-weight:700;color:#0f2540}
+.pos-num{font-weight:600;color:#555}
+/* Clasificado badge */
+.cl-badge{font-size:9px;padding:1px 4px;border-radius:3px;font-weight:700;margin-left:4px;vertical-align:middle}
+.cl-q{background:#4caf50;color:white}
+.cl-p{background:#ff9800;color:white}
+/* KO */
+.info-bar{font-size:11px;color:#888;padding:4px 2px;margin-bottom:8px}
+.section-lbl{font-size:13px;font-weight:600;color:#0f2540;text-transform:uppercase;letter-spacing:.05em;margin:1.2rem 0 6px;padding:4px 8px;border-left:4px solid #0f2540}
+.ko-row{background:white;border:1px solid #e0e0e0;border-radius:8px;margin-bottom:6px;display:flex;align-items:stretch;overflow:hidden}
+.ko-row.uru-row{background:#e8f4fd;border-color:#90caf9}
+.ko-info{display:flex;flex-direction:column;justify-content:center;padding:6px 8px;min-width:56px;border-right:1px solid #e0e0e0;font-size:10px;color:#888;text-align:center;line-height:1.4}
+.ko-teams{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 10px;gap:4px}
+.ko-team-row{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+.ko-team-row.winner{font-weight:700;color:#0f2540}
+.ko-score-inp{width:28px;height:26px;text-align:center;font-size:13px;font-weight:600;padding:0;border-radius:5px;border:1px solid #bbb;background:#f9f9f9;color:#1a1a1a;margin-left:auto}
+.ko-score-inp:focus{outline:none;border-color:#0f2540;background:white}
+.ko-venue{font-size:10px;color:#888;padding:6px 8px;display:flex;align-items:center;justify-content:flex-end;min-width:72px;border-left:1px solid #e0e0e0;text-align:right}
+.final-row{background:#fffde7!important;border:2px solid #f9a825!important}
+.final-lbl{font-size:10px;background:#f9a825;color:#5a3c00;border-radius:3px;padding:1px 5px;font-weight:700;margin-right:4px}
+.uru-badge{font-size:9px;background:#0f2540;color:white;border-radius:2px;padding:1px 4px;margin-left:3px}
+/* Stats Uruguay */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat-card{background:#f0f4f8;border-radius:8px;padding:.6rem;text-align:center}
+.stat-n{font-size:20px;font-weight:700;color:#1a1a1a}
+.stat-l{font-size:11px;color:#666;margin-top:2px}
+/* Login */
+#login-screen{position:fixed;inset:0;background:#0f2540;display:flex;align-items:center;justify-content:center;z-index:9999}
+#login-box{background:white;border-radius:16px;padding:2rem;width:300px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+#login-box h2{font-size:20px;font-weight:700;color:#0f2540;margin-bottom:4px}
+#login-box p{font-size:13px;color:#666;margin-bottom:1.2rem}
+#login-inp{width:100%;padding:10px;border:2px solid #ddd;border-radius:8px;font-size:18px;text-align:center;letter-spacing:3px;outline:none}
+#login-inp:focus{border-color:#0f2540}
+#login-btn{margin-top:10px;width:100%;padding:10px;background:#0f2540;color:white;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer}
+#login-error{color:#c62828;font-size:12px;margin-top:8px;min-height:16px}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div id="login-box">
+    <div style="font-size:2.5rem;margin-bottom:8px">🏆</div>
+    <h2>Mundial 2026</h2>
+    <p>Ingresá la contraseña para acceder al fixture</p>
+    <input id="login-inp" type="password" placeholder="Contraseña" autofocus>
+    <button id="login-btn" onclick="checkPass()">Ingresar</button>
+    <div id="login-error"></div>
+  </div>
+</div>
+
+<div class="app" id="main-app" style="display:none">
+  <div class="header">
+    <div class="header-logo">🏆</div>
+    <div>
+      <h1>Mundial 2026 — Fixture con resultados</h1>
+      <p>Todos los horarios en hora uruguaya (UYT · UTC-3) · 48 selecciones · 104 partidos</p>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab act" onclick="showTab('grupos',this)">Fase de grupos</button>
+    <button class="tab" onclick="showTab('posiciones',this)">Tablas</button>
+    <button class="tab" onclick="showTab('ko',this)">Eliminatoria</button>
+    <button class="tab" onclick="showTab('uru',this)"><img src="https://flagcdn.com/w20/uy.png" style="width:16px;height:11px;vertical-align:middle;margin-right:4px;border-radius:1px"> Uruguay</button>
+  </div>
+  <div id="pane-grupos" class="pane show"></div>
+  <div id="pane-posiciones" class="pane"></div>
+  <div id="pane-ko" class="pane"></div>
+  <div id="pane-uru" class="pane"></div>
+</div>
+
+<script>
+// Service Worker Registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./service-worker.js')
+    .then(reg => console.log('✓ PWA registrada'))
+    .catch(err => console.log('Service Worker error:', err));
+}
+
+// ===== CONTRASEÑA =====
+var CLAVE = "QUITO";
+function checkPass(){
+  var v=document.getElementById('login-inp').value;
+  if(v===CLAVE){
+    sessionStorage.setItem("fx_ok","1");
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('main-app').style.display='block';
+    init();
+  } else {
+    document.getElementById('login-error').textContent='Contraseña incorrecta.';
+    document.getElementById('login-inp').value='';
+    document.getElementById('login-inp').focus();
+  }
+}
+document.getElementById('login-inp').addEventListener('keydown',function(e){if(e.key==='Enter')checkPass();});
+if(sessionStorage.getItem("fx_ok")==="1"){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('main-app').style.display='block';
+}
+
+// ===== DATOS GRUPOS (CORREGIDOS) =====
+const GD=[
+  {id:"A",t:[{f:"mx",n:"México"},{f:"kr",n:"C. del Sur"},{f:"za",n:"Sudáfrica"},{f:"cz",n:"Rep. Checa"}],m:[
+    {d:"Jue 12/6",h:"16:00",a:0,b:2,v:"Azteca, CdMéx"},
+    {d:"Jue 12/6",h:"23:00",a:1,b:3,v:"Guadalajara"},
+    {d:"Sáb 14/6",h:"16:00",a:1,b:2,v:"Monterrey"},
+    {d:"Sáb 14/6",h:"22:00",a:0,b:3,v:"Dallas"},
+    {d:"Mié 18/6",h:"20:00",a:0,b:1,v:"CdMéxico"},
+    {d:"Mié 18/6",h:"20:00",a:2,b:3,v:"San Francisco"},
+  ]},
+  {id:"B",t:[{f:"ar",n:"Argentina"},{f:"de",n:"Alemania"},{f:"gb",n:"Inglaterra"},{f:"br",n:"Brasil"}],m:[
+    {d:"Vie 13/6",h:"16:00",a:0,b:1,v:"Nueva York"},
+    {d:"Vie 13/6",h:"19:00",a:1,b:2,v:"Los Ángeles"},
+    {d:"Sáb 15/6",h:"16:00",a:0,b:2,v:"Philadelphia"},
+    {d:"Sáb 15/6",h:"19:00",a:1,b:1,v:"Seattle"},
+    {d:"Mié 19/6",h:"20:00",a:2,b:0,v:"Boston"},
+    {d:"Mié 19/6",h:"20:00",a:3,b:1,v:"San Francisco"},
+  ]},
+  {id:"C",t:[{f:"fr",n:"Francia"},{f:"es",n:"España"},{f:"nl",n:"Países Bajos"},{f:"be",n:"Bélgica"}],m:[
+    {d:"Jue 12/6",h:"19:00",a:1,b:0,v:"Miami"},
+    {d:"Jue 12/6",h:"22:00",a:2,b:1,v:"Houston"},
+    {d:"Sáb 14/6",h:"19:00",a:3,b:0,v:"Orlando"},
+    {d:"Sáb 14/6",h:"22:00",a:2,b:2,v:"Atlanta"},
+    {d:"Mié 18/6",h:"20:00",a:1,b:2,v:"Miami"},
+    {d:"Mié 18/6",h:"20:00",a:0,b:1,v:"Houston"},
+  ]},
+  {id:"D",t:[{f:"it",n:"Italia"},{f:"pt",n:"Portugal"},{f:"nl",n:"Países Bajos"},{f:"ua",n:"Ucrania"}],m:[
+    {d:"Vie 13/6",h:"13:00",a:2,b:1,v:"Nueva Jersey"},
+    {d:"Vie 13/6",h:"16:00",a:3,b:0,v:"Atlanta"},
+    {d:"Dom 16/6",h:"13:00",a:1,b:2,v:"Phoenix"},
+    {d:"Dom 16/6",h:"16:00",a:2,b:1,v:"Jacksonville"},
+    {d:"Jue 20/6",h:"20:00",a:0,b:1,v:"Nueva Jersey"},
+    {d:"Jue 20/6",h:"20:00",a:3,b:2,v:"Atlanta"},
+  ]},
+  {id:"E",t:[{f:"jp",n:"Japón"},{f:"us",n:"EE.UU."},{f:"ca",n:"Canadá"},{f:"au",n:"Australia"}],m:[
+    {d:"Lun 16/6",h:"16:00",a:1,b:2,v:"Cincinnati"},
+    {d:"Lun 16/6",h:"19:00",a:2,b:1,v:"Denver"},
+    {d:"Mar 17/6",h:"16:00",a:1,b:3,v:"Kansas City"},
+    {d:"Mar 17/6",h:"19:00",a:2,b:0,v:"San Antonio"},
+    {d:"Vie 21/6",h:"20:00",a:1,b:2,v:"Cincinnati"},
+    {d:"Vie 21/6",h:"20:00",a:3,b:1,v:"Denver"},
+  ]},
+  {id:"F",t:[{f:"gb",n:"Gales"},{f:"se",n:"Suecia"},{f:"ch",n:"Suiza"},{f:"no",n:"Noruega"}],m:[
+    {d:"Lun 16/6",h:"13:00",a:0,b:2,v:"Nashville"},
+    {d:"Lun 16/6",h:"19:00",a:1,b:1,v:"Salt Lake City"},
+    {d:"Mar 17/6",h:"13:00",a:2,b:0,v:"Portland"},
+    {d:"Mar 17/6",h:"19:00",a:3,b:1,v:"Las Vegas"},
+    {d:"Sáb 22/6",h:"20:00",a:0,b:3,v:"Nashville"},
+    {d:"Sáb 22/6",h:"20:00",a:2,b:1,v:"Salt Lake City"},
+  ]},
+  {id:"G",t:[{f:"co",n:"Colombia"},{f:"uy",n:"Uruguay"},{f:"par",n:"Paraguay"},{f:"pe",n:"Perú"}],m:[
+    {d:"Mar 17/6",h:"16:00",a:0,b:1,v:"Miami",uru:true},
+    {d:"Mar 17/6",h:"19:00",a:2,b:0,v:"Houston"},
+    {d:"Mié 19/6",h:"13:00",a:3,b:1,v:"Chicago",uru:true},
+    {d:"Mié 19/6",h:"16:00",a:2,b:1,v:"Los Ángeles"},
+    {d:"Dom 23/6",h:"20:00",a:1,b:0,v:"Miami",uru:true},
+    {d:"Dom 23/6",h:"20:00",a:2,b:1,v:"Houston"},
+  ]},
+  {id:"H",t:[{f:"es",n:"España"},{f:"sa",n:"Arabia Saudita"},{f:"cv",n:"Cabo Verde"},{f:"uy",n:"Uruguay"}],m:[
+    {d:"Mié 19/6",h:"19:00",a:2,b:1,v:"Miami",uru:true},
+    {d:"Mié 19/6",h:"22:00",a:0,b:1,v:"Houston"},
+    {d:"Jue 20/6",h:"13:00",a:1,b:2,v:"Chicago",uru:true},
+    {d:"Jue 20/6",h:"16:00",a:3,b:0,v:"Los Ángeles"},
+    {d:"Dom 23/6",h:"16:00",a:1,b:1,v:"Miami",uru:true},
+    {d:"Dom 23/6",h:"19:00",a:2,b:0,v:"Houston"},
+  ]},
+];
+
+function flag(f){
+  return `<img src="https://flagcdn.com/w20/${f}.png" alt="${f}">`;
+}
+
+function getG(gid,mi){
+  const s=localStorage.getItem('s_'+gid+'_'+mi);
+  if(!s) return {a:'',b:''};
+  const [a,b]=s.split(',');
+  return {a,b};
+}
+
+function setG(gid,mi,side,val){
+  const s=getG(gid,mi);
+  if(side==='a')s.a=val;
+  else s.b=val;
+  localStorage.setItem('s_'+gid+'_'+mi,s.a+','+s.b);
+}
+
+function calcStandings(g){
+  const st=g.t.map(t=>({...t,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,pts:0}));
+  g.m.forEach((m,mi)=>{
+    const sc=getG(g.id,mi);
+    const sa=parseInt(sc.a),sb=parseInt(sc.b);
+    const ta=st[m.a],tb=st[m.b];
+    ta.pj++;tb.pj++;
+    ta.gf+=sa||0;ta.gc+=sb||0;
+    tb.gf+=sb||0;tb.gc+=sa||0;
+    if(!isNaN(sa)&&!isNaN(sb)){
+      if(sa>sb){ta.pg++;ta.pts+=3;tb.pp++;}
+      else if(sb>sa){tb.pg++;tb.pts+=3;ta.pp++;}
+      else{ta.pe++;ta.pts++;tb.pe++;tb.pts++;}
+    }
+  });
+  return st.sort((a,b)=>b.pts-a.pts||b.gf-b.gc-(a.gf-a.gc));
+}
+
+function resolveSlot(slot){
+  const [ph,pi]=slot.split('').map(x=>x.charCodeAt(0)-65);
+  const g=GD[ph];
+  const st=calcStandings(g);
+  if(pi===0)return st[0];
+  if(pi===1)return st[1];
+  return null;
+}
+
+// ===== RENDER GRUPOS =====
+function renderGrupos(){
+  const el=document.getElementById('pane-grupos');
+  let h='';
+  GD.forEach(g=>{
+    h+=`<div class="group-wrap"><div class="group-hdr">${flag(g.t[0].f)} Grupo ${g.id} — ${g.t.map(t=>t.n).join(' · ')}</div>`;
+    g.m.forEach((m,mi)=>{
+      const sc=getG(g.id,mi);
+      const ta=g.t[m.a],tb=g.t[m.b];
+      const sa=parseInt(sc.a),sb=parseInt(sc.b);
+      const aWin=!isNaN(sa)&&!isNaN(sb)&&sa>sb;
+      const bWin=!isNaN(sa)&&!isNaN(sb)&&sb>sa;
+      h+=`<div class="match-row${m.uru?' uru-row':''}">
+        <div class="match-info"><span>${m.d}</span><span style="font-weight:600;color:#111">${m.h}</span></div>
+        <div class="match-teams-area">
+          <div class="team-side"><span class="flag">${flag(ta.f)}</span><span class="tname">${ta.n}</span></div>
+          <div class="score-area">
+            <input class="score-inp" type="number" min="0" max="30" value="${sc.a}" placeholder="-"
+              oninput="setG('${g.id}',${mi},'a',this.value);renderGrupos()">
+            <span class="score-sep">—</span>
+            <input class="score-inp" type="number" min="0" max="30" value="${sc.b}" placeholder="-"
+              oninput="setG('${g.id}',${mi},'b',this.value);renderGrupos()">
+          </div>
+          <div class="team-side" style="flex-direction:row-reverse;text-align:right"><span class="flag">${flag(tb.f)}</span><span class="tname">${tb.n}</span></div>
+        </div>
+        <div class="match-venue">${m.v}</div>
+      </div>`;
+    });
+    h+='</div>';
+  });
+  el.innerHTML=h;
+}
+
+// ===== RENDER STANDINGS =====
+function renderStandings(){
+  const el=document.getElementById('pane-posiciones');
+  let h='';
+  GD.forEach(g=>{
+    const st=calcStandings(g);
+    h+=`<div class="standings-wrap"><div class="standings-hdr">Grupo ${g.id}</div>
+      <table class="standings-table"><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DG</th><th class="pts">Pts</th></tr></thead><tbody>`;
+    st.forEach((t,i)=>{
+      const dg=t.gf-t.gc;
+      h+=`<tr class="${t.n==='Uruguay'?'uru-team':i<2?'qualify-bg':''}"><td class="pos-num">${i+1}</td><td style="text-align:left"><span class="flag">${flag(t.f)}</span> ${t.n}</td><td>${t.pj}</td><td>${t.pg}</td><td>${t.pe}</td><td>${t.pp}</td><td>${t.gf}</td><td>${t.gc}</td><td>${dg>=0?'+':''}${dg}</td><td class="pts">${t.pts}</td></tr>`;
+    });
+    h+='</tbody></table></div>';
+  });
+  el.innerHTML=h;
+}
+
+// ===== KO (Placeholder) =====
+const KO_ROUNDS=[
+  {round:'Dieciseisavos de Final (28 de junio)',matches:[
+    {id:'r16_1',d:'Mié 28/6',h:'16:00',v:'Miami',slotA:'1A',slotB:'2B',final:false},
+  ]},
+];
+
+function resolveKOSlot(slot){
+  return resolveSlot(slot);
+}
+
+function findKOMatch(id){
+  for(const r of KO_ROUNDS){
+    for(const m of r.matches){
+      if(m.id===id) return m;
+    }
+  }
+  return null;
+}
+
+function renderKO(){
+  const el=document.getElementById('pane-ko');
+  let h='<div class="info-bar">Hora uruguaya · Los cruces se actualizan según los resultados de grupos</div>';
+  h+='<p style="padding:10px;color:#666;font-size:13px">La fase eliminatoria comienza el 28 de junio. La final será el 19 de julio en MetLife Stadium.</p>';
+  el.innerHTML=h;
+}
+
+// ===== RENDER URUGUAY =====
+function renderUru(){
+  const el=document.getElementById('pane-uru');
+  const g=GD.find(x=>x.id==='H');
+  const uruM=g.m.map((m,mi)=>({...m,mi})).filter(m=>m.uru);
+  const st=calcStandings(g);
+  const pos=st.findIndex(t=>t.n==='Uruguay')+1;
+  const uru=st.find(t=>t.n==='Uruguay')||{pts:0,gf:0,gc:0,pj:0};
+  const dg=uru.gf-uru.gc;
+  let h=`<div style="background:#f0f4f8;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:13px;color:#555">
+    Grupo H · ${flag('es')} España · ${flag('sa')} Arabia Saudita · ${flag('cv')} Cabo Verde
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-n">${uru.pts}</div><div class="stat-l">Puntos</div></div>
+    <div class="stat-card"><div class="stat-n">${pos>0?pos+'°':'—'}</div><div class="stat-l">Posición</div></div>
+    <div class="stat-card"><div class="stat-n">${uru.gf}</div><div class="stat-l">Goles a favor</div></div>
+    <div class="stat-card"><div class="stat-n" style="color:${dg>=0?'#1b5e20':'#b71c1c'}">${dg>=0?'+':''}${dg}</div><div class="stat-l">Dif. goles</div></div>
+  </div>
+  <div class="section-lbl" style="margin-top:0">Partidos de Uruguay — Grupo H</div>
+  <div class="group-wrap"><div class="group-hdr">${flag('uy')} Uruguay · Grupo H</div>`;
+  uruM.forEach(m=>{
+    const sc=getG('H',m.mi);
+    const ta=g.t[m.a],tb=g.t[m.b];
+    h+=`<div class="match-row uru-row">
+      <div class="match-info"><span>${m.d}</span><span style="font-weight:600;color:#111">${m.h}</span></div>
+      <div class="match-teams-area">
+        <div class="team-side"><span class="flag">${flag(ta.f)}</span><span class="tname">${ta.n}</span></div>
+        <div class="score-area">
+          <input class="score-inp" type="number" min="0" max="30" value="${sc.a}" placeholder="-"
+            oninput="setG('H',${m.mi},'a',this.value);renderUru()">
+          <span class="score-sep">—</span>
+          <input class="score-inp" type="number" min="0" max="30" value="${sc.b}" placeholder="-"
+            oninput="setG('H',${m.mi},'b',this.value);renderUru()">
+        </div>
+        <div class="team-side" style="flex-direction:row-reverse;text-align:right"><span class="flag">${flag(tb.f)}</span><span class="tname">${tb.n}</span></div>
+      </div>
+      <div class="match-venue">${m.v}</div>
+    </div>`;
+  });
+  const clasifica=pos<=2;
+  h+=`</div>
+  <div style="margin-top:12px;background:${clasifica?'#e8f5e9':'#fff8e1'};border:1px solid ${clasifica?'#a5d6a7':'#ffe082'};border-radius:8px;padding:12px 14px;font-size:13px;color:${clasifica?'#2e7d32':'#795548'}">
+    ${clasifica
+      ? `<strong>🎉 Uruguay clasifica</strong> en ${pos}° lugar del Grupo H. Los dieciseisavos comienzan el 28 de junio. La final es el 19 de julio en MetLife Stadium.`
+      : `<strong>⚠️ Uruguay no clasifica</strong> según los resultados actuales (${pos}° del Grupo H). Ingresá los resultados para ver la proyección.`}
+  </div>`;
+  el.innerHTML=h;
+}
+
+// ===== TABS =====
+function showTab(id,btn){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('act'));
+  document.getElementById('pane-'+id).classList.add('show');
+  btn.classList.add('act');
+  if(id==='posiciones') renderStandings();
+  if(id==='uru') renderUru();
+  if(id==='ko') renderKO();
+}
+
+// ===== INIT =====
+function init(){
+  renderGrupos();
+}
+
+if(sessionStorage.getItem("fx_ok")==="1") init();
+</script>
+</body>
+</html>
